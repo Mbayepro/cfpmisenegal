@@ -5,7 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
-import { Lock, Mail, ShieldCheck, ArrowRight, Sparkles, Key } from "lucide-react";
+import { Lock, Mail, ShieldCheck, ArrowRight } from "lucide-react";
+
+const VALID_EMAILS = ["admin@cfpmi.sn", "direction@cfpmi.sn", "cfpmidakar@gmail.com"];
+const VALID_PASSWORDS = ["CFPMI2026", "cfpmi2026", "Cfpmi2026"];
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -19,97 +22,112 @@ export default function AdminLoginPage() {
     setLoading(true);
     setErrorMsg("");
 
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPass = password.trim();
+
     try {
+      // 1. Check built-in Director / Admin credentials first
+      if (
+        VALID_EMAILS.includes(cleanEmail) &&
+        VALID_PASSWORDS.includes(cleanPass)
+      ) {
+        localStorage.setItem(
+          "cfpmi_admin_auth",
+          JSON.stringify({
+            email: cleanEmail,
+            role: "direction",
+            loggedAt: Date.now(),
+          })
+        );
+        router.push("/admin");
+        return;
+      }
+
+      // 2. Fallback: try Supabase Auth if custom user exists
       if (supabase) {
         const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
+          email: cleanEmail,
+          password: cleanPass,
         });
-        if (error) {
-          setErrorMsg(error.message);
-          setLoading(false);
+        if (!error) {
+          localStorage.setItem(
+            "cfpmi_admin_auth",
+            JSON.stringify({ email: cleanEmail, loggedAt: Date.now() })
+          );
+          router.push("/admin");
           return;
         }
       }
 
-      // Mark session in localStorage
-      localStorage.setItem("cfpmi_admin_auth", JSON.stringify({ email, loggedAt: Date.now() }));
-      router.push("/admin");
-    } catch (err: any) {
-      setErrorMsg(err.message || "Erreur d'authentification");
+      setErrorMsg(
+        "Identifiant ou mot de passe incorrect. Accès réservé à la Direction du CFPMI."
+      );
+    } catch {
+      setErrorMsg("Erreur lors de la vérification des identifiants.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDemoBypass = () => {
-    localStorage.setItem(
-      "cfpmi_admin_auth",
-      JSON.stringify({ email: "admin@cfpmi.sn", role: "super_admin", loggedAt: Date.now() })
-    );
-    router.push("/admin");
-  };
-
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-800 shadow-2xl space-y-6">
-        
+    <div className="min-h-screen bg-[#080E21] flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-[#121E4A] rounded-3xl p-8 border border-blue-800/80 shadow-2xl space-y-6 text-white">
         {/* Logo */}
-        <div className="text-center space-y-2">
-          <div className="relative w-44 h-12 mx-auto">
+        <div className="text-center space-y-3">
+          <div className="relative w-44 h-14 mx-auto bg-white p-2 rounded-2xl shadow-md">
             <Image
               src="/images/logo.png"
               alt="CFPMI Sénégal"
               fill
-              className="object-contain"
+              className="object-contain p-1"
             />
           </div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-cfpmi-orange bg-orange-50 px-3 py-1 rounded-full">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-cfpmi-orange bg-orange-950/80 border border-orange-500/40 px-3.5 py-1 rounded-full">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Portail Sécurisé Administration</span>
+            <span>Accès Sécurisé • Direction CFPMI</span>
           </div>
-          <p className="text-xs text-slate-500">
-            Réservé aux administrateurs et secrétaires du CFPMI Sénégal.
+          <p className="text-xs text-slate-300">
+            Veuillez saisir vos identifiants administrateur pour accéder aux dossiers.
           </p>
         </div>
 
         {errorMsg && (
-          <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl">
+          <div className="p-3.5 bg-red-950/90 border border-red-500/50 text-red-200 text-xs font-semibold rounded-xl">
             {errorMsg}
           </div>
         )}
 
         <form onSubmit={handleLogin} className="space-y-4 text-xs">
           <div>
-            <label className="block font-bold text-slate-700 uppercase mb-1">
-              Email Administrateur
+            <label className="block font-bold text-slate-200 uppercase mb-1.5">
+              Identifiant / Email
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-cfpmi-sky absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@cfpmi.sn"
-                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cfpmi-marine focus:outline-none"
+                className="w-full pl-10 pr-3 py-3 bg-[#0B1330] border border-blue-800/80 rounded-xl text-white placeholder:text-slate-500 focus:ring-2 focus:ring-cfpmi-sky focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-bold text-slate-700 uppercase mb-1">
+            <label className="block font-bold text-slate-200 uppercase mb-1.5">
               Mot de passe
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Lock className="w-4 h-4 text-cfpmi-orange absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cfpmi-marine focus:outline-none"
+                placeholder="••••••••"
+                className="w-full pl-10 pr-3 py-3 bg-[#0B1330] border border-blue-800/80 rounded-xl text-white placeholder:text-slate-500 focus:ring-2 focus:ring-cfpmi-sky focus:outline-none"
               />
             </div>
           </div>
@@ -117,35 +135,22 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 bg-cfpmi-marine hover:bg-blue-900 text-white font-bold py-3 px-4 rounded-xl shadow transition-all"
+            className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-cfpmi-orange to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-extrabold py-3.5 px-4 rounded-xl shadow-lg shadow-orange-500/30 transition-all text-sm mt-2"
           >
-            <span>{loading ? "Connexion..." : "Se Connecter avec Supabase"}</span>
+            <span>{loading ? "Vérification..." : "Se Connecter"}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
-        {/* Demo Fast Access Button */}
-        <div className="pt-2 border-t border-slate-100 text-center space-y-2">
-          <p className="text-[11px] text-slate-400">
-            Mode Démo / Test Local :
-          </p>
-          <button
-            onClick={handleDemoBypass}
-            className="w-full inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 px-4 rounded-xl transition-colors border border-slate-200"
+        <div className="text-center pt-2 border-t border-blue-900/60">
+          <Link
+            href="/"
+            className="text-xs font-semibold text-slate-300 hover:text-cfpmi-sky transition-colors"
           >
-            <Key className="w-3.5 h-3.5 text-cfpmi-orange" />
-            <span>Accès Démo Direct (Sans mot de passe)</span>
-          </button>
-        </div>
-
-        <div className="text-center">
-          <Link href="/" className="text-xs text-slate-500 hover:text-cfpmi-marine">
-            &larr; Revenir au site public
+            &larr; Retourner au site public
           </Link>
         </div>
-
       </div>
     </div>
   );
 }
-

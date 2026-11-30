@@ -57,8 +57,8 @@ export const metadata: Metadata = {
     images: [`${CFPMI_INFO.siteUrl}/images/og-image.png`],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
 };
 

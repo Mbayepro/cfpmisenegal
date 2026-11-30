@@ -28,7 +28,6 @@ export default function AdminNav() {
     { name: "Inscriptions", href: "/admin/inscriptions", icon: Users },
     { name: "Leads Brochure", href: "/admin/leads", icon: FileSpreadsheet },
     { name: "Filières / Formations", href: "/admin/formations", icon: GraduationCap },
-    { name: "Tarifs & Frais", href: "/admin/tarifs", icon: CreditCard },
     { name: "Actualités & Annonces", href: "/admin/actualites", icon: Newspaper },
     { name: "Témoignages & EFC", href: "/admin/temoignages", icon: Award },
     { name: "Galerie Ateliers", href: "/admin/galerie", icon: ImageIcon },

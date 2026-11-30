@@ -177,10 +177,18 @@ CREATE POLICY "Public Read Galerie" ON public.galerie FOR SELECT USING (true);
 CREATE POLICY "Public Read FAQ" ON public.faq FOR SELECT USING (true);
 CREATE POLICY "Public Read Parametres" ON public.parametres FOR SELECT USING (true);
 
--- Insertion publique
+-- Insertion et gestion web (Site public & Tableau de bord Admin)
 CREATE POLICY "Public Insert Inscriptions" ON public.inscriptions FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Select Inscriptions" ON public.inscriptions FOR SELECT USING (true);
+CREATE POLICY "Public Update Inscriptions" ON public.inscriptions FOR UPDATE USING (true) WITH CHECK (true);
+CREATE POLICY "Public Delete Inscriptions" ON public.inscriptions FOR DELETE USING (true);
+
 CREATE POLICY "Public Insert Leads" ON public.leads_brochure FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Select Leads" ON public.leads_brochure FOR SELECT USING (true);
+CREATE POLICY "Public Update Leads" ON public.leads_brochure FOR UPDATE USING (true) WITH CHECK (true);
+
 CREATE POLICY "Public Insert Contacts" ON public.contacts FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public Select Contacts" ON public.contacts FOR SELECT USING (true);
 
 -- Administrateurs authentifiés
 CREATE POLICY "Admin All Filieres" ON public.filieres FOR ALL TO authenticated USING (true) WITH CHECK (true);
